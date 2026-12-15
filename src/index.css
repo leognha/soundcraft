@@ -145,15 +145,6 @@ img {
   }
 }
 
-.secret-corner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 60px;
-  z-index: 50;
-}
-
 /* ---------- current option ---------- */
 
 [data-focused] {

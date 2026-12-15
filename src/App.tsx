@@ -56,24 +56,35 @@ export default function App() {
   )
 }
 
-/** Three quick taps in the top-left corner open the moderator menu. */
+/**
+ * Three quick taps in the top-left corner open the moderator menu.
+ * Listens passively instead of covering the corner with an element, so it
+ * never blocks the page's own buttons there (e.g. the close × when the app
+ * runs full screen from the home screen). Taps on controls don't count.
+ */
+const CORNER = 80
 function SecretCorner({ onOpen }: { onOpen: () => void }) {
-  const taps = useRef<number[]>([])
-  return (
-    <div
-      className="secret-corner"
-      data-noswipe=""
-      onPointerDown={(e) => {
-        e.stopPropagation()
-        const now = Date.now()
-        taps.current = [...taps.current.filter((t) => now - t < 700), now]
-        if (taps.current.length >= 3) {
-          taps.current = []
-          onOpen()
-        }
-      }}
-    />
-  )
+  const onOpenRef = useRef(onOpen)
+  onOpenRef.current = onOpen
+  useEffect(() => {
+    let taps: number[] = []
+    const down = (e: PointerEvent) => {
+      const device = document.querySelector('.device')
+      const t = e.target as HTMLElement
+      if (!device || t.closest('button, [role="button"], [role="slider"], .mod-menu')) return
+      const r = device.getBoundingClientRect()
+      if (e.clientX - r.left > CORNER || e.clientY - r.top > CORNER) return
+      const now = Date.now()
+      taps = [...taps.filter((x) => now - x < 700), now]
+      if (taps.length >= 3) {
+        taps = []
+        onOpenRef.current()
+      }
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
+  return null
 }
 
 type Entry = { id: number; route: Route }
