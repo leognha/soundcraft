@@ -176,7 +176,15 @@ function useSwipe(fire: (d: Dir, origin?: Element | null) => void) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return
       swallow = true
       setTimeout(() => (swallow = false), 50)
-      if (Math.abs(dx) > Math.abs(dy)) fireRef.current(dx > 0 ? 'right' : 'left', origin)
+      if (Math.abs(dx) > Math.abs(dy)) {
+        // a sideways drag on a scrolling row scrolls the row (mouse: do it by hand)
+        const row = origin.closest('[data-hscroll]')
+        if (row) {
+          if (e.pointerType === 'mouse') row.scrollBy({ left: -dx, behavior: 'smooth' })
+          return
+        }
+        fireRef.current(dx > 0 ? 'right' : 'left', origin)
+      }
       // finger up = content moves up = next option
       else fireRef.current(dy < 0 ? 'down' : 'up')
     }
@@ -197,11 +205,15 @@ function useSwipe(fire: (d: Dir, origin?: Element | null) => void) {
     }
     window.addEventListener('pointerdown', down)
     window.addEventListener('pointerup', up)
+    // the browser took the touch over (e.g. scrolling a sideways row)
+    const cancel = () => (start = null)
+    window.addEventListener('pointercancel', cancel)
     window.addEventListener('click', click, true)
     window.addEventListener('keydown', key)
     return () => {
       window.removeEventListener('pointerdown', down)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
       window.removeEventListener('click', click, true)
       window.removeEventListener('keydown', key)
     }

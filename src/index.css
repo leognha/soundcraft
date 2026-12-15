@@ -765,6 +765,22 @@ button:focus,
   grid-template-columns: repeat(2, 96px);
   justify-content: space-evenly;
 }
+.chips.scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-right: -16px; /* run to the card edge, like the Figma frame */
+  padding-right: 16px;
+  scrollbar-width: none;
+  touch-action: pan-x; /* the browser scrolls it; vertical swipes stay ours */
+  overscroll-behavior-x: contain;
+}
+.chips.scroll::-webkit-scrollbar {
+  display: none;
+}
+.chips.scroll .chip {
+  flex: 0 0 calc((100% - 16px) / 3 - 4px);
+}
 .chip {
   height: 66px;
   border-radius: 16px;

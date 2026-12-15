@@ -130,9 +130,20 @@ function ListItems({ tab, items, onPush }: { tab: number; items: Feature[]; onPu
 
 /* ---------- 3. 胖胖格 (dashboard cards with inline quick options) ---------- */
 
-function Chips<T extends string | boolean>({ options, value, onPick }: { options: [T, string][]; value: T; onPick: (v: T) => void }) {
+function Chips<T extends string | boolean>({
+  options,
+  value,
+  onPick,
+  scroll = false,
+}: {
+  options: [T, string][]
+  value: T
+  onPick: (v: T) => void
+  /** a single row that scrolls sideways (horizontal swipes scroll it) */
+  scroll?: boolean
+}) {
   return (
-    <div className="chips" data-count={options.length}>
+    <div className={`chips${scroll ? ' scroll' : ''}`} data-count={options.length} data-hscroll={scroll ? '' : undefined}>
       {options.map(([v, label]) => (
         <button
           key={String(v)}
@@ -187,7 +198,9 @@ export function FatHome() {
           ['bassUp', '低音加強'],
           ['bassDown', '低音減弱'],
           ['trebleUp', '高音加強'],
+          ['trebleDown', '高音減弱'],
         ]}
+        scroll
         value={s.eqPreset ?? ''}
         onPick={(v) => preset(v as 'bassUp')}
       />
