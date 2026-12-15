@@ -112,9 +112,9 @@ function Navigator({ layout }: { layout: Layout }) {
     }, ANIM_MS)
   }
 
-  const fire = (d: Dir) => {
+  const fire = (d: Dir, origin?: Element | null) => {
     if (busy) return
-    handler.current?.[d]?.()
+    handler.current?.[d]?.(origin)
   }
   useSwipe(fire)
 
@@ -156,26 +156,27 @@ function Navigator({ layout }: { layout: Layout }) {
  * Swipes anywhere on the screen (touch or mouse drag) plus arrow keys.
  * A swipe suppresses the click that would otherwise follow it.
  */
-function useSwipe(fire: (d: Dir) => void) {
+function useSwipe(fire: (d: Dir, origin?: Element | null) => void) {
   const fireRef = useRef(fire)
   fireRef.current = fire
   useEffect(() => {
-    let start: { x: number; y: number; id: number } | null = null
+    let start: { x: number; y: number; id: number; target: Element } | null = null
     let swallow = false
     const down = (e: PointerEvent) => {
       const t = e.target as HTMLElement
       if (t.closest('[data-noswipe], .mod-menu')) return
-      start = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId, target: t }
     }
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return
       const dx = e.clientX - start.x
       const dy = e.clientY - start.y
+      const origin = start.target
       start = null
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return
       swallow = true
       setTimeout(() => (swallow = false), 50)
-      if (Math.abs(dx) > Math.abs(dy)) fireRef.current(dx > 0 ? 'right' : 'left')
+      if (Math.abs(dx) > Math.abs(dy)) fireRef.current(dx > 0 ? 'right' : 'left', origin)
       // finger up = content moves up = next option
       else fireRef.current(dy < 0 ? 'down' : 'up')
     }

@@ -4,13 +4,15 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 //
 // Gestures (swipe or arrow keys):
 //   up / down  move the current option
-//   right      enter / activate the current option
+//   right      enter the option the finger started on (or the current
+//              option, for arrow keys or a swipe that started elsewhere)
 //   left       go back
 // Tapping an option makes it current and activates it.
 
 export type Route = 'home' | 'anc' | 'personal' | 'eq' | 'spatial' | 'device' | 'control' | 'tips' | 'settings'
 export type Dir = 'up' | 'down' | 'left' | 'right'
-export type Handler = Partial<Record<Dir, () => void>>
+/** `origin` is the element a swipe started on, if any. */
+export type Handler = Partial<Record<Dir, (origin?: Element | null) => void>>
 
 type NavCtx = {
   push: (r: Route) => void
@@ -43,7 +45,7 @@ export function useGestures(h: Handler) {
       up: () => ref.current.up?.(),
       down: () => ref.current.down?.(),
       left: () => ref.current.left?.(),
-      right: () => ref.current.right?.(),
+      right: (origin) => ref.current.right?.(origin),
     }
     reg.current = proxy
     return () => {
@@ -80,7 +82,14 @@ export function useFocusList(key: string, items: FocusItem[], initial = 0, onLef
   useGestures({
     up: () => focus(index - 1),
     down: () => focus(index + 1),
-    right: () => items[index]?.activate(),
+    right: (origin) => {
+      // A swipe that starts on an option enters that option.
+      const i = origin ? els.current.findIndex((el) => el?.contains(origin)) : -1
+      if (i >= 0 && i < items.length) {
+        focus(i)
+        items[i].activate()
+      } else items[index]?.activate()
+    },
     left: onLeft ?? (() => nav.depth > 1 && nav.pop()),
   })
 
