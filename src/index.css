@@ -10,7 +10,6 @@
   --faint: #c7c7c7;
   --line: #d9d9d9;
   --tick: #afafaf;
-  --focus: #1c1b1f;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
   color: var(--ink);
@@ -147,12 +146,11 @@ img {
 
 /* ---------- current option ---------- */
 
-[data-focused] {
-  outline: 2.5px solid var(--focus);
-  outline-offset: 3px;
-}
-[data-focused='']:not(.selected) {
-  transition: outline-offset 150ms;
+/* The current option is tracked (data-focused) for swipe-right, but not
+   drawn: no outline on it, and no browser focus ring on tapped controls. */
+button:focus,
+[role='button']:focus {
+  outline: none;
 }
 
 /* ---------- inner pages ---------- */
@@ -448,10 +446,6 @@ img {
 .radio-row:first-child {
   border-top: 0;
 }
-.radio-list .radio-row[data-focused] {
-  outline-offset: -4px;
-  border-radius: 20px;
-}
 .radio-icon {
   width: 30px;
   display: grid;
@@ -558,10 +552,6 @@ img {
 }
 .group-row svg {
   color: #888;
-}
-.group-card .group-row[data-focused] {
-  outline-offset: -3px;
-  border-radius: 15px;
 }
 
 /* ---------- home ---------- */
